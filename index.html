@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murdoku Builder</title>
+<link rel="stylesheet" href="css/style.css?v=32">
+<style id="printStyle"></style>
+</head>
+<body>
+<header id="top">
+  <div class="logo">MUR<span>DOKU</span> <small>builder</small></div>
+  <input id="title" class="title-in" placeholder="Case title" spellcheck="false">
+  <select id="difficulty" title="Difficulty (printed on the PDF)">
+    <option value="easy">easy</option><option value="medium">medium</option><option value="hard">hard</option><option value="expert">expert</option>
+  </select>
+  <div class="grp" title="Grid size (rows × columns) — rectangular grids are fine">
+    <input id="rowsIn" type="number" min="2" max="20"> × <input id="colsIn" type="number" min="2" max="20">
+    <button id="resizeBtn">Resize</button>
+  </div>
+  <div class="grp">
+    <button id="undoBtn" title="Undo (⌘Z)">↶</button><button id="redoBtn" title="Redo (⇧⌘Z)">↷</button>
+  </div>
+  <div class="grp">
+    <button id="newBtn">New</button><button id="openBtn">Open…</button><button id="saveBtn" title="Download as .json (⌘S)">Save</button><button id="exampleBtn">Example</button>
+    <input id="fileIn" type="file" accept=".json,application/json" hidden>
+  </div>
+  <button id="playBtn" class="play-btn">▶ Solve mode</button>
+  <button id="shareBtn" title="Make a link that people can open to solve the puzzle online">🔗 Share online</button>
+  <button id="pdfBtn" class="primary">⎙ Export PDF</button>
+</header>
+
+<main id="app">
+  <aside id="tools">
+    <div class="toolrow edit-only">
+      <button class="tool" data-tool="select" title="Select / move (V)">↖<span>Select</span></button>
+      <button class="tool" data-tool="wall" title="Walls (W)">▦<span>Walls</span></button>
+      <button class="tool" data-tool="object" title="Objects (O)">🪑<span>Objects</span></button>
+      <button class="tool" data-tool="erase" title="Eraser (E)">⌫<span>Erase</span></button>
+      <button class="tool" data-tool="person" title="Place people — intended solution (P)">👤<span>People</span></button>
+    </div>
+    <div id="toolHint" class="hint"></div>
+    <div id="selBar" class="selbar"></div>
+    <div id="palette"></div>
+  </aside>
+
+  <section id="boardWrap">
+    <div id="board"></div>
+    <div id="status"></div>
+  </section>
+
+  <aside id="panel">
+    <nav id="tabs"></nav>
+    <div id="panelBody"></div>
+  </aside>
+</main>
+
+<div id="modal" class="hidden"></div>
+<div id="toasts"></div>
+<div id="printArea"></div>
+
+<script src="js/core.js?v=32"></script>
+<script src="js/templates.js?v=32"></script>
+<script src="js/furniture.js?v=32"></script>
+<script src="js/example.js?v=32"></script>
+<script src="js/app.js?v=32"></script>
+</body>
+</html>

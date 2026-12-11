@@ -1,0 +1,6 @@
+# local tooling and exported puzzles (they contain real names)
+.claude/
+*.pdf
+*.murdoku.json
+.test-puzzle.json
+.DS_Store
