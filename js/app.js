@@ -411,7 +411,7 @@
   function groupList() {
     const m = new Map();
     for (const p of state.people) for (const g of (p.groups || [])) { if (!m.has(g)) m.set(g, []); m.get(g).push(p.name); }
-    const plural = g => /s$/i.test(g) ? g : g + 's';
+    const plural = g => /s$/i.test(g) ? g : /[^aeiou]y$/i.test(g) ? g.slice(0, -1) + 'ies' : g + 's';
     return [...m].map(([g, names]) => ({ name: plural(g), names }));
   }
   function whoIsWhoHTML(note, cls) {
