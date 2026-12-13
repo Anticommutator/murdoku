@@ -561,7 +561,7 @@
     const cards = state.people.map(p => {
       const pr = pron(p.gender), vic = p.role === 'victim', placedHere = pl.pos[p.id] != null;
       const lines = (p.clues || []).filter(c => c.enabled !== false && c.text).map(c => `<div class="pl">${icon(c.id)}${esc(c.text)}</div>`);
-      if (vic) lines.unshift(`<div class="pl"><b>The victim.</b>${state.settings.murderRule ? ' ' + pr.He + ' ' + pr.was + ' alone with the ' + esc(culprit()) + '.' : ''}</div>`);
+      if (vic) lines.unshift(`<div class="pl"><b>The victim.</b>${state.settings.murderRule && state.settings.victimLine !== false ? ' ' + pr.He + ' ' + pr.was + ' alone with the ' + esc(culprit()) + '.' : ''}</div>`);
       return `<div class="card pcard ${ui.pen === p.id ? 'sel' : ''} ${pl.bad.has(p.id) ? 'bad' : ''}" data-pen="${p.id}" title="Click to pick ${esc(p.name)} as the pen">
         <div class="pchead"><span class="av" style="background:${p.emoji ? '#fff' : p.color}">${p.emoji || esc(initials(p.name))}</span><b>${esc(p.name)}</b>${placedHere ? ' <span class="dim small">placed</span>' : ''}</div>${lines.join('')}</div>`;
     }).join('');
@@ -974,7 +974,8 @@
           <input type="checkbox" data-setting="murderRule" ${state.settings.murderRule ? 'checked' : ''}>
           <span class="fixed">The ${esc(culprit())} was alone with the victim, in the same area.${vic ? '' : ' <em>(needs a victim)</em>'}</span></div>
           <div class="cl-prev"><div class="pretty">|{p ∈ P : p ∈ room(Victim)}| = 2</div></div>
-          <div class="cl-prev"><label class="small">The culprit is called <input data-setting="culprit" value="${esc(culprit())}" placeholder="murderer" style="width:9em"></label> <span class="small dim">(e.g. thief: changes the wording in the editor and the PDF; the logic stays the same)</span></div></div>
+          <div class="cl-prev"><label class="small">The culprit is called <input data-setting="culprit" value="${esc(culprit())}" placeholder="murderer" style="width:9em"></label> <span class="small dim">(e.g. thief: changes the wording in the editor and the PDF; the logic stays the same)</span></div>
+          <div class="cl-prev"><label class="chk small"><input type="checkbox" data-setting="victimLine" ${state.settings.victimLine !== false ? 'checked' : ''}> print “${vic ? esc(pron(vic.gender).He + ' ' + pron(vic.gender).was) : 'He/She was'} alone with the ${esc(culprit())}.” on the victim’s card</label> <span class="small dim">(untick to write your own version as a clue of the victim, e.g. “You were alone with the ${esc(culprit())}.”)</span></div></div>
         <div class="note">“Beside” = directly left, right, above or below <em>and</em> in the same area (no wall in between) — that is what <code>beside(X, A)</code> means.</div>
       </div>
       <div class="card"><div class="ctitle">Story (printed above the rules)</div>
@@ -1652,7 +1653,7 @@
       const pr = pron(p.gender), vic = p.role === 'victim';
       let lines = (p.clues || []).filter(c => c.enabled !== false && c.text).map(c => esc(c.text));
       if (o.larp && !vic) lines = ['<span class="pask">?</span> <i>Ask ' + pr.him + '!</i>'];
-      if (vic) lines.unshift('<b>The Victim.</b>' + (state.settings.murderRule ? ' ' + pr.He + ' ' + pr.was + ' alone with the ' + esc(culprit()) + '.' : ''));
+      if (vic) lines.unshift('<b>The Victim.</b>' + (state.settings.murderRule && state.settings.victimLine !== false ? ' ' + pr.He + ' ' + pr.was + ' alone with the ' + esc(culprit()) + '.' : ''));
       return `<div class="pc ${vic ? 'vic' : ''}"><div class="pav" style="background:${p.emoji ? '#fff' : (o.bw ? '#555' : p.color)}">${p.emoji || esc(initials(p.name))}</div><div><div class="pn">${esc(p.name)}</div>${lines.map(l => `<div class="pl">${l}</div>`).join('')}</div></div>`;
     }).join('');
     const globalTxt = state.rules.filter(r => r.enabled !== false && r.text).map(r => `<li>${esc(r.text)}</li>`).join('');
