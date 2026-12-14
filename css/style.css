@@ -277,3 +277,29 @@ body.player #title { max-width: none; background: transparent !important; }
   body.player #panelBody { overflow: visible; }
   body.player #toolHint { font-size: 11px; }
 }
+
+/* case-file cover on the back of the puzzle page */
+.ppage.cover { display: grid; gap: 0; font-family: 'American Typewriter', 'Courier New', Courier, monospace; }
+.ppage.cover.fold-long { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+.ppage.cover.fold-short { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+.chalf > * { flex-shrink: 0; }
+.chalf { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4mm; padding: 8mm 14mm; }
+.fold-long .cback { transform: rotate(180deg); }
+.cfold { position: absolute; pointer-events: none; }
+.fold-long .cfold { left: 0; right: 0; top: 50%; border-top: 0.3mm dashed #bbb; }
+.fold-short .cfold { top: 0; bottom: 0; left: 50%; border-left: 0.3mm dashed #bbb; }
+.chead { font-size: 16pt; letter-spacing: 0.6em; color: #444; border-bottom: 0.4mm solid #444; padding-bottom: 1mm; }
+.cstamp { width: 95mm; height: auto; }
+.cback .cstamp { width: 70mm; }
+.ctab { border-collapse: collapse; font-size: 12pt; min-width: 105mm; }
+.ctab th { text-align: left; font-weight: normal; color: #555; padding: 0.6mm 4mm 0.6mm 0; white-space: nowrap; vertical-align: bottom; }
+.ctab td { border-bottom: 0.25mm dotted #888; padding: 0.6mm 0; font-weight: bold; }
+.ctext { font-size: 10pt; text-align: center; line-height: 1.5; color: #333; }
+.cring { position: absolute; width: 38mm; right: 12mm; bottom: 4mm; }
+.cfinger { position: absolute; width: 22mm; left: 16mm; bottom: 6mm; opacity: .8; }
+.cbar { position: absolute; width: 50mm; height: 9mm; right: 14mm; bottom: 8mm; }
+.fold-short .ctab { min-width: 0; width: 100%; }
+.fold-short .cstamp { width: 85mm; }
+.cfront { flex-direction: row; gap: 12mm; }
+.cleft { display: flex; flex-direction: column; align-items: center; gap: 5mm; }
+.fold-short .cfront { flex-direction: column; gap: 5mm; }

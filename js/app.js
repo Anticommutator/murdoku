@@ -1603,6 +1603,22 @@
     };
     update();
   }
+  // Default "Label: value" lines for the case-file cover on the back of the puzzle page
+  function defaultCoverText(larp) {
+    const victim = state.people.find(p => p.role === 'victim');
+    const nSus = state.people.filter(p => p.role !== 'victim').length;
+    const no = 'SSI-' + new Date().getFullYear() + '-' + String(parseInt(hashStr(state.title || 'case'), 36) % 1000).padStart(3, '0');
+    const c = culprit();
+    return [
+      'Case no.: ' + no,
+      'Case: ' + (state.title || 'Untitled case'),
+      victim ? 'Victim: ' + victim.name : null,
+      'Suspects: ' + nSus,
+      'Wanted: the ' + c,
+      'Status: UNSOLVED',
+      larp && victim ? 'Eyes only: ' + victim.name : 'Investigator: ____________',
+    ].filter(Boolean).join('\n');
+  }
   function openPrintDialog() {
     const modal = $('#modal');
     const o = Object.assign({ solution: true, math: false, coords: true, bw: false, paper: 'A4', orient: 'landscape', footer: 'Secret Santa ' + new Date().getFullYear() }, state.print || {});
@@ -1617,6 +1633,9 @@
         <label class="chk"><input type="checkbox" id="pMath" ${o.math ? 'checked' : ''}> add an appendix with every clue in math notation</label>
         <label class="chk"><input type="checkbox" id="pGroups" ${o.groups ? 'checked' : ''}> print a “Who is who” block under the rules (the groups from the People tab)</label>
         <label>Line under “Who is who” <input id="pGroupsNote" value="${esc(o.groupsNote || '')}" placeholder="e.g. Professors, postdocs and students are scientists."></label>
+        <label class="chk"><input type="checkbox" id="pCover" ${o.cover ? 'checked' : ''}> add a “Top secret” case-file cover as page 2, for the back of the puzzle page (print double-sided, then fold)</label>
+        <div class="row"><label>Fold <select id="pFold"><option value="long" ${o.fold !== 'short' ? 'selected' : ''}>along the long side (works with either duplex setting)</option><option value="short" ${o.fold === 'short' ? 'selected' : ''}>in half like a book</option></select></label></div>
+        <label>Cover details, one “Label: value” per line <textarea id="pCoverText" rows="6">${esc(o.coverText != null ? o.coverText : defaultCoverText(o.larp))}</textarea></label>
         <label class="chk"><input type="checkbox" id="pLarp" ${o.larp ? 'checked' : ''}> LARP mode: hide the suspects’ clues on the puzzle page (“?”) and add a page of cut-out cards, one per suspect, with what they say when asked</label>
         <div class="note small">Your browser’s print dialog opens — choose “Save as PDF”. Enable “Background graphics” if colours are missing.</div>
         <div class="note small dim">Changes here are kept automatically.</div>
@@ -1626,7 +1645,8 @@
     const snap = JSON.stringify(state);
     let changed = false;
     const collect = () => {
-      const opts = { paper: $('#pPaper').value, orient: $('#pOrient').value, coords: $('#pCoords').checked, bw: $('#pBW').checked, solution: $('#pSol').checked, math: $('#pMath').checked, larp: $('#pLarp').checked, groups: $('#pGroups').checked, groupsNote: $('#pGroupsNote').value };
+      const opts = { paper: $('#pPaper').value, orient: $('#pOrient').value, coords: $('#pCoords').checked, bw: $('#pBW').checked, solution: $('#pSol').checked, math: $('#pMath').checked, larp: $('#pLarp').checked, groups: $('#pGroups').checked, groupsNote: $('#pGroupsNote').value,
+        cover: $('#pCover').checked, fold: $('#pFold').value, coverText: $('#pCoverText').value === defaultCoverText($('#pLarp').checked) ? null : $('#pCoverText').value };
       state.intro = $('#pIntro').value; state.print = opts;
       if (!changed) { pushHistory(snap); changed = true; }
       save();
@@ -1712,13 +1732,54 @@
       }).join('');
       pageLarp = `<section class="ppage cutouts"><div class="cutgrid">${cut}</div></section>`;
     }
-    $('#printArea').innerHTML = page1 + pageLarp + page2 + page3;
+    const pageCover = o.cover ? coverPage(o, victim) : '';
+    $('#printArea').innerHTML = page1 + pageCover + pageLarp + page2 + page3;
     fitPrintPages(o, portrait);
     if (previewOnly) return;
     document.body.classList.add('printing');
     const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     setTimeout(() => { window.print(); setTimeout(done, 1500); }, 120);
+  }
+
+  // Back of the puzzle page: a "top secret" case file that shows on the outside when folded.
+  // Folded along the long side, the back half is drawn upside down (like a tent card), so the
+  // folded sheet reads correctly whichever way the printer flips the second side.
+  function coverPage(o, victim) {
+    const txt = o.coverText != null ? o.coverText : defaultCoverText(o.larp);
+    const rows = txt.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      const i = l.indexOf(':');
+      return i > 0 ? `<tr><th>${esc(l.slice(0, i))}</th><td>${esc(l.slice(i + 1).trim())}</td></tr>` : `<tr><td colspan="2">${esc(l)}</td></tr>`;
+    }).join('');
+    const seed = parseInt(hashStr(state.title || 'case'), 36);
+    let rnd = seed || 7; const rand = () => (rnd = (rnd * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const red = o.bw ? '#333' : '#c3262e';
+    const stamp = (label, w, h, fs, rot) => `<svg class="cstamp" viewBox="0 0 ${w} ${h}" style="transform:rotate(${rot}deg)">
+      <defs><filter id="grunge${w}" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="${seed % 97}" result="n"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -6 0 0 0 4.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>
+      <g filter="url(#grunge${w})" fill="none" stroke="${red}"><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="6" stroke-width="5"/><rect x="11" y="11" width="${w - 22}" height="${h - 22}" rx="3" stroke-width="1.6"/>
+        <text x="${w / 2}" y="${h / 2 + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="900" letter-spacing="${fs * 0.08}" fill="${red}" stroke="none" font-family="Impact, 'Arial Black', Helvetica, sans-serif">${label}</text></g></svg>`;
+    let x = 0, bars = '';
+    while (x < 200) { const bw = 1 + Math.floor(rand() * 4); if (rand() > 0.4) bars += `<rect x="${x}" y="0" width="${bw}" height="40" fill="#111"/>`; x += bw + 1; }
+    const barcode = `<svg class="cbar" viewBox="0 0 ${x} 40" preserveAspectRatio="none">${bars}</svg>`;
+    let rings = '';
+    for (let i = 0; i < 13; i++) {
+      const rx = 6 + i * 3.1, ry = 8 + i * 3.9, gap = 6 + rand() * 30;
+      rings += `<ellipse cx="60" cy="62" rx="${rx}" ry="${ry}" stroke-dasharray="${(40 + rand() * 60).toFixed(0)} ${gap.toFixed(0)}" stroke-dashoffset="${(rand() * 80).toFixed(0)}"/>`;
+    }
+    const finger = `<svg class="cfinger" viewBox="0 0 120 130"><g fill="none" stroke="#777" stroke-width="1.6" stroke-linecap="round" transform="rotate(-14 60 62)">${rings}</g></svg>`;
+    const ring = `<svg class="cring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(130,85,40,.28)" stroke-width="3.2"/><circle cx="50" cy="50" r="37" fill="none" stroke="rgba(130,85,40,.14)" stroke-width="1.5" stroke-dasharray="120 40"/><path d="M 88 62 q 6 4 3 10" fill="none" stroke="rgba(130,85,40,.22)" stroke-width="2.4"/></svg>`;
+    const nSus = state.people.filter(p => p.role !== 'victim').length;
+    const front = `<div class="chalf cfront">
+        <div class="cleft"><div class="chead">CASE FILE</div>${stamp('TOP SECRET', 360, 92, 56, -8)}</div>
+        <table class="ctab">${rows}</table>
+        ${ring}</div>`;
+    const back = `<div class="chalf cback">
+        ${stamp('CONFIDENTIAL', 300, 64, 38, 5)}
+        <div class="ctext"><b>Evidence enclosed:</b> floor plan of the crime scene${nSus ? ` · statements of ${nSus} suspects` : ''}.<br>
+        Not to be opened by anyone except ${o.larp && victim ? esc(victim.name) : 'the investigator'}.<br>If found, return unopened.</div>
+        ${finger}${barcode}</div>`;
+    return `<section class="ppage cover fold-${o.fold === 'short' ? 'short' : 'long'}">${o.fold === 'short' ? back + front : front + back}<div class="cfold"></div></section>`;
   }
 
   // Shrink the text column of each page until nothing is cut off (many suspects / long clues)
@@ -1944,7 +2005,9 @@
     });
     render(); afterPanel();
     if (location.hash.startsWith('#print-test')) {   // used to test the PDF layout headlessly
-      const extra = location.hash === '#print-test-larp' ? { larp: true, solution: false, math: false } : {};
+      const hs = location.hash, extra = {};
+      if (hs.includes('larp')) Object.assign(extra, { larp: true, solution: false, math: false });
+      if (hs.includes('cover')) Object.assign(extra, { cover: true, fold: hs.includes('short') ? 'short' : 'long' });
       doPrint(Object.assign({ solution: true, math: true, coords: true, bw: false, paper: 'A4', orient: 'landscape' }, state.print || {}, extra), true);
       document.body.classList.add('printing');
     }
